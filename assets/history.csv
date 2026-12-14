@@ -1,0 +1,5 @@
+id,text,solution,hours
+R1,Checkout fails with error P42 for every customer,Check the payment provider status,2
+R2,Checkout fails with error P42,Collect a redacted request ID and check provider status,4
+R3,Checkout error P42 for every customer,Escalate to payments with the incident timestamp,9
+R4,Project edits are not syncing between tablet and laptop,Confirm both devices use the same workspace,1
