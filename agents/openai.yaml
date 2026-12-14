@@ -1,0 +1,4 @@
+interface:
+  display_name: "SupportPilot AI"
+  short_description: "Triage tickets and draft evidence-based replies"
+  default_prompt: "Use $supportpilot-ai to triage this queue and draft replies for review."

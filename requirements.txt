@@ -1,0 +1,6 @@
+# Optional semantic search only. Use Python 3.11 or 3.12.
+numpy>=1.26,<2
+faiss-cpu==1.10.0
+torch>=2.4
+transformers>=4.44,<5
+safetensors
