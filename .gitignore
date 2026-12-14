@@ -235,3 +235,7 @@ models/
 .env.*
 !assets/queue.csv
 !assets/history.csv
+!assets/knowledge.csv
+
+*.db*
+*.sqlite*

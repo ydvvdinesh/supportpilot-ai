@@ -3,6 +3,7 @@ import math
 from statistics import median
 
 from . import agents as a
+from .knowledge import Knowledge
 from .retrieval import instant, lexical, semantic
 
 
@@ -61,7 +62,7 @@ def evidence(hits, history, doc_teams, ticket, threshold, team):
     return dict(evidence=sources, durations=times, guide=guide)
 
 
-def analyze(tickets, history, now, model_dir=None, threshold=None, *, graph=False, advisor=None):
+def analyze(tickets, history, now, model_dir=None, threshold=None, *, graph=False, advisor=None, knowledge=()):
     if threshold is None:
         threshold = 0.55 if model_dir else 0.25
     if not 0 < threshold <= 1 or now.tzinfo is None:
@@ -72,6 +73,7 @@ def analyze(tickets, history, now, model_dir=None, threshold=None, *, graph=Fals
         if len({r["id"].strip() for r in group}) != len(group) or any(
                 not r["id"].strip() or not r["text"].strip() for r in group):
             raise ValueError("Missing fields or duplicate IDs")
+    kb = Knowledge(knowledge)
     queries = [t["text"] for t in tickets]
     docs = [h["text"] for h in history]
     if not queries:
@@ -86,9 +88,14 @@ def analyze(tickets, history, now, model_dir=None, threshold=None, *, graph=Fals
     seen = {}
     for n, (ticket, hits) in enumerate(zip(tickets, results, strict=True), 1):
         state = a.signals(ticket["text"], labels[n-1])
+        article = kb.match(ticket["text"], state["team"])
+        if article:
+            state["team"] = article[0]
         due = ticket.get("due_at")
         state["sla"] = "unknown" if not due else ("overdue" if instant(due) < now else "within SLA")
         state.update(evidence(hits, history, doc_teams, ticket, threshold, state["team"]))
+        if article and article[1] != "default":
+            state["guide"] = article[1]
         if runner:
             from langsmith import tracing_context
             with tracing_context(enabled=False):
@@ -101,6 +108,8 @@ def analyze(tickets, history, now, model_dir=None, threshold=None, *, graph=Fals
         out = {k: state[k] for k in ("summary", "team", "sentiment", "priority", "reason", "sla",
                                      "timed_cases", "median_hours", "escalate", "churn_signal",
                                      "action", "draft", "review", "evidence")}
+        out.update(knowledge=article[2] if article else None,
+                   knowledge_score=article[3] if article else None)
         out.update(id=alias, duplicate_of=seen.get(key))
         seen.setdefault(key, alias)
         if advisor:

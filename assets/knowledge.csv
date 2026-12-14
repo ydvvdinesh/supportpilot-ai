@@ -1,0 +1,7 @@
+id,text,team,action
+A,Checkout fails for every customer,Payments,provider status
+B,My laptop edits do not sync,Sync,same workspace
+C,Desktop app cannot connect to internet,Network,network permissions
+D,Installation fails during setup,Setup,app version
+E,Portal refuses my passphrase,Access,default
+F,Please turn off recurring renewal,Retention,default
