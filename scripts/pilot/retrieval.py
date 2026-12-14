@@ -35,9 +35,20 @@ def instant(value):
 
 
 def lexical(queries, docs):
+    aliases = {
+        "signin": "login", "passphrase": "password", "payments": "payment",
+        "wifi": "internet", "photo": "avatar", "picture": "avatar",
+        "edits": "changes", "syncing": "sync", "synchronization": "sync",
+        "installing": "install", "installation": "install", "installer": "install",
+        "crashes": "crash", "crashing": "crash", "fails": "failure", "failed": "failure",
+        "billing": "bill", "charges": "charge", "charged": "charge"
+    }
+    stop = set("a an the my our is are it to of on in for and i we have with can please how do am great service frustrated".split())
+
     def tokens(s):
-        return set(re.findall(r"\w+", s.casefold())) - set(
-            "a an the my our is are it to of on in for and i we have with can please".split())
+        text = re.sub(r"\b(?:log|sign)[ -]in\b", "login", s.casefold())
+        text = re.sub(r"\bwi-fi\b", "wifi", text)
+        return {aliases.get(w, w) for w in re.findall(r"\w+", text) if w not in stop}
     corpus = list(map(tokens, docs))
     for query in queries:
         q = tokens(query)

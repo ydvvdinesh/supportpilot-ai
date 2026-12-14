@@ -9,3 +9,8 @@
 !frontend/app.js
 !frontend/index.html
 !frontend/style.css
+
+!api/workspace.py
+!frontend/quick.html
+!frontend/desk.css
+!frontend/desk.js

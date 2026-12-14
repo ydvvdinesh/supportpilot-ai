@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SupportPilot · Queue review</title>
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<header><strong><span>↗</span> SupportPilot</strong><small>● &nbsp; Local workspace</small></header>
+<main>
+<section class="intro"><div><small>OPERATIONS / INBOX</small><h1>Queue review</h1></div>
+<button id="demo">Load sample queue</button></section>
+<div class="workspace">
+<section class="panel"><a href="/">← Team inbox</a><h2>Ticket intake</h2>
+<label for="token">Local access token</label>
+<input autocomplete="off" type="password" id="token">
+<label for="queue">One message per line</label>
+<textarea autocomplete="off" spellcheck="false" id="queue" placeholder="Paste de-identified tickets here" rows="10"></textarea>
+<p>Use sanitized text only. The workspace clears input after analysis. Drafts stay here for review.</p>
+<button class="primary" id="run">Analyze queue &nbsp; →</button>
+<p role="status" id="status"></p>
+</section>
+<section><div class="stats" id="stats"></div>
+<div class="toolbar"><h2>Review list</h2><select aria-label="Filter tickets" id="filter"><option>All tickets</option><option>Escalations</option><option>Critical</option></select></div>
+<div id="results"></div></section></div></main>
+</body></html>

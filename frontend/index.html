@@ -1,26 +1,46 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SupportPilot · Queue review</title>
-<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SupportPilot · Team inbox</title><link rel="stylesheet" href="/desk.css"><script defer src="/desk.js"></script></head>
 <body>
-<header><strong><span>↗</span> SupportPilot</strong><small>● &nbsp; Local workspace</small></header>
+<aside>
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#bcf4ce"/><path d="M6 15 26 6 17 26 14 18 6 15ZM14 18 26 6" stroke="#173e34" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>SupportPilot</div>
+<nav><small>WORKSPACE</small>
+<button data-mode="Inbox" class="active">Inbox <span id="count"></span></button>
+<button data-mode="Escalations">Escalations <span id="alerts"></span></button>
+<button data-mode="Resolved">Resolved</button>
+<button data-mode="Analytics">Analytics</button>
+<a href="/quick.html">Quick review ↗</a></nav>
+<div class="foot"><small>STORAGE</small><p id="storage">Disconnected</p><button id="lock">Lock workspace</button></div>
+</aside>
 <main>
-<section class="intro"><div><small>OPERATIONS / INBOX</small><h1>Queue review</h1></div>
-<button id="demo">Load sample queue</button></section>
-<div class="workspace">
-<section class="panel"><h2>Ticket intake</h2>
-<label for="token">Local access token</label>
-<input autocomplete="off" type="password" id="token">
-<label for="queue">One message per line</label>
-<textarea autocomplete="off" spellcheck="false" id="queue" placeholder="Paste de-identified tickets here" rows="10"></textarea>
-<p>Use sanitized text only. The workspace clears input after analysis. Drafts stay here for review.</p>
-<button class="primary" id="run">Analyze queue &nbsp; →</button>
-<p role="status" id="status"></p>
+<section id="gate">
+<small>LOCAL WORKSPACE</small><h1>Open your inbox</h1>
+<p>Use the access token configured on your local server. The token stays in this tab’s memory.</p>
+<form id="login"><label>Access token<input type="password" id="token" autocomplete="off" required></label><button class="primary">Open workspace →</button></form>
 </section>
-<section><div class="stats" id="stats"></div>
-<div class="toolbar"><h2>Review list</h2><select aria-label="Filter tickets" id="filter"><option>All tickets</option><option>Escalations</option><option>Critical</option></select></div>
-<div id="results"></div></section></div></main>
+<div id="desk" hidden>
+<header><div><small id="crumb">WORKSPACE / SUPPORT</small><h1 id="heading">Inbox</h1></div>
+<div class="actions"><button id="refresh">Refresh</button><button class="primary" id="add">＋ New tickets</button></div></header>
+<section id="metrics"></section>
+<section id="analytics" hidden></section>
+<div id="board">
+<section id="queue">
+<div class="tools"><input type="search" id="search" placeholder="Search ID, team or summary" aria-label="Search tickets">
+<select id="priority" aria-label="Priority"><option>All priorities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+<select id="assigned" aria-label="Owner"><option>All owners</option></select></div>
+<div id="list"></div></section>
+<section id="detail"></section>
+</div></div>
+<p id="message" role="alert"></p>
+</main>
+<dialog id="intake"><form id="submitQueue">
+<header><h2>New tickets</h2><button id="close" type="button">Close</button></header>
+<p>One sanitized message per line. Original text is discarded after processing.</p>
+<label>Tickets<textarea spellcheck="false" required rows="6" id="messages"></textarea></label>
+<label>Shared deadline (optional, local time)<input id="due" type="datetime-local"></label>
+<label>Resolved cases CSV (optional)<input type="file" accept=".csv" id="history"></label>
+<p>Use the columns id, text, solution and optionally hours. This file is used for this batch only.</p>
+<p id="problem" role="alert"></p>
+<footer><button id="sample" type="button">Use synthetic sample</button><button class="primary" id="submit">Add to inbox</button></footer>
+</form></dialog>
 </body></html>

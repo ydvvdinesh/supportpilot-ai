@@ -9,9 +9,9 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ["SKILL.md", "LICENSE", "agents/openai.yaml", "requirements.txt",
-         "requirements-extra.txt", "assets/queue.csv", "assets/history.csv", "scripts/triage.py"]
+         "requirements-extra.txt", "assets/queue.csv", "assets/history.csv", "assets/knowledge.csv", "scripts/triage.py"]
 FILES += ["scripts/pilot/" + name + ".py" for name in
-          "__init__ advisor agents context reports retrieval search workflow".split()]
+          "__init__ advisor agents context knowledge reports retrieval search workflow".split()]
 
 
 def build(path):
@@ -24,10 +24,10 @@ def build(path):
             raise ValueError("Bad archive")
         archive.extractall(tmp)
         raw = subprocess.check_output([sys.executable, "-S", "scripts/triage.py", "assets/queue.csv",
-                                       "--history", "assets/history.csv", "--as-of", "2026-01-15T09:00:00Z"],
+                                       "--history", "assets/history.csv", "--knowledge", "assets/knowledge.csv", "--as-of", "2026-01-15T09:00:00Z"],
                                       cwd=tmp)
         rows = json.loads(raw)["tickets"]
-        if len(rows) != 3 or rows[0]["median_hours"] != 4 or rows[0]["sla"] != "overdue":
+        if len(rows) != 3 or rows[0]["knowledge"] != "K1" or rows[0]["median_hours"] != 4 or rows[0]["sla"] != "overdue":
             raise ValueError("Unexpected demo results")
     print("Verified", path.name)
 

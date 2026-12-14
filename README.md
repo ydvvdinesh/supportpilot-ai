@@ -4,11 +4,20 @@
 ![Python 3.11 and 3.12](https://img.shields.io/badge/Python-3.11%E2%80%933.12-286359)
 [![MIT](https://img.shields.io/badge/license-MIT-286359)](LICENSE)
 
-[Community release](https://github.com/ydvvdinesh/supportpilot-ai/releases/latest) · [Usage](docs/usage.md) · [Evaluation](docs/evaluation.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Community release](https://github.com/ydvvdinesh/supportpilot-ai/releases/latest) Â· [Usage](docs/usage.md) Â· [Evaluation](docs/evaluation.md) Â· [Contributing](CONTRIBUTING.md) Â· [Security](SECURITY.md)
 
 Turn a de-identified queue into an ordered review list, escalation decisions and reply drafts. Start with the included synthetic queue. The default Python pipeline runs locally with no model, API key or server.
 
-![Local dashboard showing a synthetic critical checkout incident](docs/queue.png)
+![Local dashboard showing a synthetic critical checkout incident](docs/workspace.png)
+
+## Team inbox preview
+
+Run a local queue with assignment, review history, conflict detection, escalation filters and workload analytics. [Open the workspace guide](docs/workspace.md) for a full walkthrough and optional SQLite storage.
+
+    python -m pip install -r requirements-web.txt
+    python start_workspace.py --knowledge assets/knowledge.csv
+
+The server prints a private temporary token. Open http://127.0.0.1:8000, enter it and select **New tickets**. The included examples are synthetic.
 
 ## From ticket to review
 
@@ -46,7 +55,7 @@ Install the web dependencies. In PowerShell create a temporary token and copy th
     $env:PILOT_TOKEN
     python -m uvicorn api.main:app --host 127.0.0.1 --no-access-log
 
-Open http://127.0.0.1:8000 and select **Load sample queue**, then **Analyze queue**. The dashboard accepts one sanitized message per line. Use the CLI or API for deadlines and history.
+Open http://127.0.0.1:8000/quick.html and select **Load sample queue**, then **Analyze queue**. The dashboard accepts one sanitized message per line. Use the CLI or API for deadlines and history.
 
 POST /api/triage accepts JSON with Authorization header value Bearer followed by a space and your token. Example body
 

@@ -28,6 +28,6 @@ Use a new destination on subsequent runs. The queue CSV includes controlled draf
 
 ## Dashboard
 
-Follow the [server setup](../README.md#local-dashboard-and-api). Paste only sanitized text, one message per line. Select Analyze queue, filter Critical and expand each row to review the draft. The mobile view uses a single column.
+See [Team inbox](workspace.md) for the new workspace. For single-batch review open /quick.html. Follow the [server setup](../README.md#local-dashboard-and-api). Paste only sanitized text, one message per line. Select Analyze queue, filter Critical and expand each row to review the draft. The mobile view uses a single column.
 
 <img src="mobile.png" width="320" alt="Mobile view with the critical ticket filter selected">

@@ -18,6 +18,7 @@ def main():
     parser = PrivateParser(description=__doc__)
     parser.add_argument("tickets")
     parser.add_argument("--history")
+    parser.add_argument("--knowledge")
     parser.add_argument("--model-dir")
     parser.add_argument("--threshold", type=float)
     parser.add_argument("--as-of", type=instant, default=datetime.now(timezone.utc))
@@ -31,8 +32,9 @@ def main():
         if not tickets:
             raise ValueError("Empty queue")
         history = read(args.history, {"id", "text", "solution"}) if args.history else []
+        kb = read(args.knowledge, {"id", "text", "team", "action"}) if args.knowledge else []
         rows = list(analyze(tickets, history, args.as_of, args.model_dir, args.threshold,
-                            graph=args.graph, advisor=args.advisor))
+                            graph=args.graph, advisor=args.advisor, knowledge=kb))
         if args.pdf and not args.reports:
             parser.error("PDF needs a reports directory")
         if args.reports:
