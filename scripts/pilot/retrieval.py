@@ -72,9 +72,17 @@ def semantic(queries, docs, model_dir):
     def batches(texts):
         return np.vstack([encode(texts[i:i + 32]) for i in range(0, len(texts), 32)])
 
+    from .context import PROTOTYPES, semantic_labels
+    vectors = batches(queries)
+    history = batches(docs) if docs else vectors[:0]
+    prototypes = batches(list(PROTOTYPES.values()))
+    labels = list(semantic_labels(vectors, prototypes))
+    doc_labels = list(semantic_labels(history, prototypes))
+    if not docs:
+        return labels, doc_labels, [[] for _ in queries]
     buf = io.BytesIO()
-    np.save(buf, batches(docs), allow_pickle=False)
-    np.save(buf, batches(queries), allow_pickle=False)
+    np.save(buf, history, allow_pickle=False)
+    np.save(buf, vectors, allow_pickle=False)
     result = subprocess.run([sys.executable, str(Path(__file__).with_name("search.py"))],
                             input=buf.getvalue(), capture_output=True, check=True, timeout=180)
-    yield from json.loads(result.stdout)
+    return labels, doc_labels, json.loads(result.stdout)

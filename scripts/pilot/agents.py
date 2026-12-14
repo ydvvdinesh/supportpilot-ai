@@ -1,23 +1,23 @@
 """Local policy agents. Never interpolate input into generated wording."""
-import re
+from .context import focus, infer, route
 
 # Department, high signal phrases, issue label and a safe follow-up.
 TOPICS = {
-    "Access": (r"login|log in|sign in|locked out|password|two.factor|unauthorized access",
+    "Access": (r"credentials|verification code|login|log in|sign in|locked out|password|two.factor|unauthorized access",
                "Account access issue", "Which sign-in step fails? Please omit any codes or passwords."),
-    "Payments": (r"checkout|payment|charged|invoice|billing|refund|card declined",
+    "Payments": (r"bill|debited|checkout|payment|charged|invoice|billing|refund|card declined",
                  "Payment or billing issue", "Please confirm whether the problem occurs before or after checkout."),
-    "Sync": (r"sync\w*|never appear|missing changes|out of date|changes.*device",
+    "Sync": (r"sync\w*|changes missing|different versions|never appear|missing changes|out of date|changes.*device",
              "Changes missing across devices", "Please check whether both devices use the same workspace."),
-    "Network": (r"connection|internet|wi.fi|offline|network|timeout",
+    "Network": (r"disconnect\w*|connection|internet|wi.fi|offline|network|timeout",
                 "Connectivity problem", "Can other applications connect on the same network?"),
     "Setup": (r"install\w*|setup|upgrade|update failed",
               "Installation or update issue", "Which installation step fails and on which operating system?"),
-    "Profile": (r"avatar|profile|display name",
+    "Profile": (r"picture|avatar|profile|display name",
                 "Profile settings question", "Are you using the web or mobile app?"),
-    "Retention": (r"cancel\w*|unsubscribe|switch provider|close my account",
+    "Retention": (r"(?:stop|end) my (?:plan|membership)|cancel\w*|unsubscribe|switch provider|close my account",
                   "Cancellation request", "Would you like help reviewing the cancellation steps?"),
-    "Technical": (r"crash\w*|outage|down|error|data loss|broken",
+    "Technical": (r"frozen|white screen|crash\w*|outage|down|error|data loss|broken",
                   "Service disruption", "Which part of the service is affected?"),
     "General": (r"(?!)", "Request needs clarification", "What were you trying to do when the issue occurred?")
 }
@@ -31,19 +31,11 @@ GUIDANCE = {
 
 
 def classify(text):
-    return next((k for k, (pattern, *_) in TOPICS.items()
-                 if re.search(r"\b(?:" + pattern + r")\b", text)), "General")
+    return route(focus(text), TOPICS)
 
 
-def signals(text):
-    text = " ".join(text.casefold().split())
-    return dict(team=classify(text),
-                broad=bool(re.search(r"all users|every customer|everyone|company.wide|all customers", text)),
-                blocked=bool(re.search(r"fail|block|cannot|can.t|unable|outage|down\b|locked out|crash", text)),
-                danger=bool(re.search(r"data loss|lost all|unauthorized access|account hacked|data breach", text)),
-                unhappy=bool(re.search(r"angry|frustrat|ridiculous|furious|terrible|fed up", text)),
-                leaving=bool(re.search(r"\bcancel my (plan|subscription|account)|switch provider|leaving you|unsubscribe", text)),
-                question=text.startswith(("how ", "where ", "can i ")))
+def signals(text, suggestion=None):
+    return infer(text, TOPICS, suggestion)
 
 
 def summarize(s):
@@ -52,7 +44,7 @@ def summarize(s):
 
 
 def sentiment(s):
-    return {"sentiment": "Frustrated" if s["unhappy"] else "Unclear",
+    return {"sentiment": "Frustrated" if s["unhappy"] else "Positive" if s["happy"] else "Unclear",
             "churn_signal": s["leaving"]}
 
 
@@ -79,6 +71,14 @@ def action(s):
 
 def respond(s):
     intro = "I'm sorry for the disruption." if s["blocked"] or s["unhappy"] else "Thanks for reaching out."
+    if s["danger"]:
+        intro = "I'm sorry this happened. Please keep account details private."
+    elif s["unhappy"]:
+        intro = "I'm sorry this has been frustrating."
+    elif s["happy"] and not s["blocked"]:
+        intro = "Thanks for the kind feedback."
+    if s["broad"] and s["blocked"] and not s["danger"]:
+        intro += " I understand this affects multiple people."
     return {"draft": intro + " " + s["action"]}
 
 

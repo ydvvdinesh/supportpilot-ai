@@ -1,6 +1,30 @@
 # SupportPilot AI
 
+[![CI](https://github.com/ydvvdinesh/supportpilot-ai/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ydvvdinesh/supportpilot-ai/actions/workflows/tests.yml)
+![Python 3.11 and 3.12](https://img.shields.io/badge/Python-3.11%E2%80%933.12-286359)
+[![MIT](https://img.shields.io/badge/license-MIT-286359)](LICENSE)
+
+[Community release](https://github.com/ydvvdinesh/supportpilot-ai/releases/latest) · [Usage](docs/usage.md) · [Evaluation](docs/evaluation.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 Turn a de-identified queue into an ordered review list, escalation decisions and reply drafts. Start with the included synthetic queue. The default Python pipeline runs locally with no model, API key or server.
+
+![Local dashboard showing a synthetic critical checkout incident](docs/queue.png)
+
+## From ticket to review
+
+```mermaid
+flowchart LR
+    A[Sanitized queue] --> B[Local context and routing]
+    C[Resolved cases] --> D[Overlap or FAISS search]
+    B --> D
+    D --> E[Team filter and evidence]
+    E --> F[Priority, escalation and timing]
+    F --> G[Review draft]
+    G --> H[Human decision]
+    F --> I[Local reports]
+```
+
+The base CLI works offline. Optional MiniLM vectors help route unfamiliar wording when local rules abstain. On 27 synthetic paraphrases, the default router matched 11 labels and the model-assisted version matched 21. [See the evaluation and limitations](docs/evaluation.md) before using either mode. Use de-identified data and review every draft.
 
 ## Try it
 

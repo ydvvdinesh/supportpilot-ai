@@ -41,7 +41,7 @@ def duration(record):
     return value
 
 
-def evidence(hits, history, ticket, threshold, team):
+def evidence(hits, history, doc_teams, ticket, threshold, team):
     sources, times, guide = [], [], ""
     allowed = {"Payments": "provider status", "Sync": "same workspace",
                "Network": "network permissions", "Setup": "app version"}.get(team)
@@ -49,7 +49,7 @@ def evidence(hits, history, ticket, threshold, team):
         item = history[i]
         if item["id"] == ticket["id"] or not score >= threshold:
             continue
-        if a.classify(item["text"].casefold()) != team or team == "General":
+        if doc_teams[i] != team or team == "General":
             continue
         sources.append({"source": f"H{i+1}", "score": round(score, 3)})
         if duration(item):
@@ -74,14 +74,21 @@ def analyze(tickets, history, now, model_dir=None, threshold=None, *, graph=Fals
             raise ValueError("Missing fields or duplicate IDs")
     queries = [t["text"] for t in tickets]
     docs = [h["text"] for h in history]
-    results = semantic(queries, docs, model_dir) if docs and model_dir else lexical(queries, docs)
+    if not queries:
+        return
+    if model_dir:
+        labels, doc_labels, results = semantic(queries, docs, model_dir)
+    else:
+        labels, doc_labels = [None] * len(queries), [None] * len(docs)
+        results = lexical(queries, docs)
+    doc_teams = [a.signals(text, hint)["team"] for text, hint in zip(docs, doc_labels, strict=True)]
     runner = compile_graph() if graph else None
     seen = {}
     for n, (ticket, hits) in enumerate(zip(tickets, results, strict=True), 1):
-        state = a.signals(ticket["text"])
+        state = a.signals(ticket["text"], labels[n-1])
         due = ticket.get("due_at")
         state["sla"] = "unknown" if not due else ("overdue" if instant(due) < now else "within SLA")
-        state.update(evidence(hits, history, ticket, threshold, state["team"]))
+        state.update(evidence(hits, history, doc_teams, ticket, threshold, state["team"]))
         if runner:
             from langsmith import tracing_context
             with tracing_context(enabled=False):
