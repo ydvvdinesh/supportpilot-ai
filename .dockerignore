@@ -1,0 +1,11 @@
+**
+!requirements-web.txt
+!scripts/
+!scripts/pilot/
+!scripts/pilot/*.py
+!api/
+!api/main.py
+!frontend/
+!frontend/app.js
+!frontend/index.html
+!frontend/style.css

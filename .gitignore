@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Keep private support data, local models and reports out of version control.
+private/
+reports/
+models/
+*.csv
+*.jsonl
+*.pdf
+*.zip
+*.faiss
+*.safetensors
+.env.*
+!assets/queue.csv
+!assets/history.csv
